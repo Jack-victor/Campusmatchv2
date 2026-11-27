@@ -59,7 +59,7 @@ public class ChangePasswordActivity extends AppCompatActivity {
         btnSubmitChangePass.setEnabled(false);
 
         // Xác thực lại mật khẩu hiện tại rồi cập nhật trên Firebase Auth
-        FirebaseRepository.getInstance().changePassword(oldPass, newPass, new FirebaseRepository.ResultCallback() {
+        FirebaseRepository.getInstance(this).changePassword(oldPass, newPass, new FirebaseRepository.ResultCallback() {
             @Override
             public void onSuccess(String message) {
                 Toast.makeText(ChangePasswordActivity.this, message + " 🔒", Toast.LENGTH_SHORT).show();

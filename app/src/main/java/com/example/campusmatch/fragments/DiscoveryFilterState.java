@@ -12,10 +12,12 @@ public class DiscoveryFilterState extends ViewModel {
     public String interest = ALL;
     public String location = ALL;
     public String ageRange = ALL;
+    public boolean sortByClosest = false;
 
     public void reset() {
         interest = ALL;
         location = ALL;
         ageRange = ALL;
+        sortByClosest = false;
     }
 }

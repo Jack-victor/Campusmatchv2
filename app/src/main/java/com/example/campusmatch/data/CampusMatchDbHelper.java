@@ -12,15 +12,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SQLite cục bộ: tin nhắn chat (tách theo tài khoản + đối phương) và thông báo.
- *
- * v2: bỏ hẳn bảng users (mật khẩu không còn được lưu trên máy - xác thực do Firebase Auth đảm nhiệm),
- *     thêm owner / partner_id / created_at cho chat_messages. Nâng cấp bằng ALTER TABLE, KHÔNG xóa dữ liệu.
+ * SQLite cục bộ: tin nhắn chat, thông báo, tài khoản người dùng và báo cáo.
  */
 public class CampusMatchDbHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "CampusMatchDB.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     // Chat messages table
     private static final String TABLE_MESSAGES = "chat_messages";
@@ -39,6 +36,21 @@ public class CampusMatchDbHelper extends SQLiteOpenHelper {
     private static final String COLUMN_NOTIF_TITLE = "title";
     private static final String COLUMN_NOTIF_CONTENT = "content";
     private static final String COLUMN_NOTIF_TIME = "time";
+
+    // Users table
+    private static final String TABLE_USERS = "users";
+    private static final String COLUMN_USER_USERNAME = "username";
+    private static final String COLUMN_USER_PASSWORD = "password";
+    private static final String COLUMN_USER_CREATED_AT = "created_at";
+
+    // Reports table
+    private static final String TABLE_REPORTS = "reports";
+    private static final String COLUMN_REPORT_ID = "id";
+    private static final String COLUMN_REPORT_REPORTER = "reporter";
+    private static final String COLUMN_REPORTED_ID = "reported_id";
+    private static final String COLUMN_REPORTED_NAME = "reported_name";
+    private static final String COLUMN_REPORT_REASON = "reason";
+    private static final String COLUMN_REPORT_CREATED_AT = "created_at";
 
     public CampusMatchDbHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -63,7 +75,20 @@ public class CampusMatchDbHelper extends SQLiteOpenHelper {
                 COLUMN_NOTIF_CONTENT + " TEXT, " +
                 COLUMN_NOTIF_TIME + " TEXT)");
 
-        // Thông báo mẫu (chỉ nêu những sự kiện có thật trong dữ liệu demo)
+        db.execSQL("CREATE TABLE " + TABLE_USERS + " (" +
+                COLUMN_USER_USERNAME + " TEXT PRIMARY KEY, " +
+                COLUMN_USER_PASSWORD + " TEXT, " +
+                COLUMN_USER_CREATED_AT + " INTEGER)");
+
+        db.execSQL("CREATE TABLE " + TABLE_REPORTS + " (" +
+                COLUMN_REPORT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COLUMN_REPORT_REPORTER + " TEXT, " +
+                COLUMN_REPORTED_ID + " TEXT, " +
+                COLUMN_REPORTED_NAME + " TEXT, " +
+                COLUMN_REPORT_REASON + " TEXT, " +
+                COLUMN_REPORT_CREATED_AT + " INTEGER)");
+
+        // Thông báo mẫu
         db.execSQL("INSERT INTO " + TABLE_NOTIFICATIONS + " (" + COLUMN_NOTIF_TITLE + ", " + COLUMN_NOTIF_CONTENT + ", " + COLUMN_NOTIF_TIME + ") VALUES " +
                 "('Chào mừng!', 'Chào mừng bạn tham gia cộng đồng CampusMatch ĐHQG TP.HCM 🎉', '1 giờ trước'), " +
                 "('Lượt thích mới', 'Minh Anh đã gửi Super Like cho bạn! ⭐ Vào tab Kết nối để thích lại.', '10 phút trước')");
@@ -72,13 +97,23 @@ public class CampusMatchDbHelper extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
-            // Mật khẩu dạng plaintext không được phép tồn tại trên máy
-            db.execSQL("DROP TABLE IF EXISTS users");
-
             db.execSQL("ALTER TABLE " + TABLE_MESSAGES + " ADD COLUMN " + COLUMN_OWNER + " TEXT NOT NULL DEFAULT ''");
             db.execSQL("ALTER TABLE " + TABLE_MESSAGES + " ADD COLUMN " + COLUMN_PARTNER_ID + " TEXT NOT NULL DEFAULT ''");
             db.execSQL("ALTER TABLE " + TABLE_MESSAGES + " ADD COLUMN " + COLUMN_CREATED_AT + " INTEGER NOT NULL DEFAULT 0");
             createMessageIndex(db);
+        }
+        if (oldVersion < 3) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_USERS + " (" +
+                    COLUMN_USER_USERNAME + " TEXT PRIMARY KEY, " +
+                    COLUMN_USER_PASSWORD + " TEXT, " +
+                    COLUMN_USER_CREATED_AT + " INTEGER)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_REPORTS + " (" +
+                    COLUMN_REPORT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    COLUMN_REPORT_REPORTER + " TEXT, " +
+                    COLUMN_REPORTED_ID + " TEXT, " +
+                    COLUMN_REPORTED_NAME + " TEXT, " +
+                    COLUMN_REPORT_REASON + " TEXT, " +
+                    COLUMN_REPORT_CREATED_AT + " INTEGER)");
         }
     }
 
@@ -87,12 +122,57 @@ public class CampusMatchDbHelper extends SQLiteOpenHelper {
                 " (" + COLUMN_OWNER + ", " + COLUMN_PARTNER_ID + ", " + COLUMN_CREATED_AT + ")");
     }
 
+    // ------------------------------------------------------------- USERS (SQLite Auth)
+
+    public boolean registerUser(String username, String password) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_USER_USERNAME, username);
+        values.put(COLUMN_USER_PASSWORD, password);
+        values.put(COLUMN_USER_CREATED_AT, System.currentTimeMillis());
+        long id = db.insertWithOnConflict(TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_IGNORE);
+        return id != -1;
+    }
+
+    public boolean verifyUser(String username, String password) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query(TABLE_USERS, new String[]{COLUMN_USER_USERNAME},
+                COLUMN_USER_USERNAME + "=? AND " + COLUMN_USER_PASSWORD + "=?",
+                new String[]{username, password}, null, null, null);
+        try {
+            return cursor.moveToFirst();
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public boolean changePassword(String username, String oldPassword, String newPassword) {
+        if (!verifyUser(username, oldPassword)) return false;
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_USER_PASSWORD, newPassword);
+        int rows = db.update(TABLE_USERS, values, COLUMN_USER_USERNAME + "=?", new String[]{username});
+        return rows > 0;
+    }
+
+    // ------------------------------------------------------------- REPORTS (SQLite Reports)
+
+    public void addReport(String reporter, String reportedId, String reportedName, String reason) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_REPORT_REPORTER, reporter);
+        values.put(COLUMN_REPORTED_ID, reportedId);
+        values.put(COLUMN_REPORTED_NAME, reportedName);
+        values.put(COLUMN_REPORT_REASON, reason);
+        values.put(COLUMN_REPORT_CREATED_AT, System.currentTimeMillis());
+        db.insert(TABLE_REPORTS, null, values);
+    }
+
     // ------------------------------------------------------------- CHAT
 
     public void saveChatMessage(String owner, String partnerId, ChatMessage message) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
-        // Khóa gộp owner|partner|id để hai tài khoản không ghi đè tin nhắn của nhau
         values.put(COLUMN_MSG_ID, owner + "|" + partnerId + "|" + message.getId());
         values.put(COLUMN_OWNER, owner);
         values.put(COLUMN_PARTNER_ID, partnerId);
@@ -122,7 +202,6 @@ public class CampusMatchDbHelper extends SQLiteOpenHelper {
         return list;
     }
 
-    /** Tin nhắn mới nhất của một cuộc trò chuyện, hoặc null nếu chưa có tin nào. */
     public ChatMessage getLastMessage(String owner, String partnerId) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.query(TABLE_MESSAGES, null,

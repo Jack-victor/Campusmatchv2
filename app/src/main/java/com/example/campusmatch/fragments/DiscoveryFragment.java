@@ -35,8 +35,8 @@ import java.util.List;
 public class DiscoveryFragment extends Fragment {
 
     private MaterialCardView cardProfile;
-    private ImageView ivProfile, btnFilter, btnHeaderBack, btnPass, btnSuperLike, btnLike;
-    private TextView tvProfileName, tvProfileMajor, tvEmptyTitle, tvEmptyHint;
+    private ImageView ivProfile, btnFilter, btnRandomMatch, btnHeaderBack, btnPass, btnSuperLike, btnLike;
+    private TextView tvProfileName, tvProfileDistance, tvProfileMajor, tvEmptyTitle, tvEmptyHint;
 
     private View indicatorBar1, indicatorBar2, indicatorBar3;
     private View viewTapLeft, viewTapRight;
@@ -61,12 +61,14 @@ public class DiscoveryFragment extends Fragment {
         cardProfile = view.findViewById(R.id.cardProfile);
         ivProfile = view.findViewById(R.id.ivProfile);
         btnFilter = view.findViewById(R.id.btnFilter);
+        btnRandomMatch = view.findViewById(R.id.btnRandomMatch);
         btnHeaderBack = view.findViewById(R.id.btnHeaderBack);
         btnPass = view.findViewById(R.id.btnPass);
         btnSuperLike = view.findViewById(R.id.btnSuperLike);
         btnLike = view.findViewById(R.id.btnLike);
 
         tvProfileName = view.findViewById(R.id.tvProfileName);
+        tvProfileDistance = view.findViewById(R.id.tvProfileDistance);
         tvProfileMajor = view.findViewById(R.id.tvProfileMajor);
         tvEmptyTitle = view.findViewById(R.id.tvEmptyTitle);
         tvEmptyHint = view.findViewById(R.id.tvEmptyHint);
@@ -84,6 +86,7 @@ public class DiscoveryFragment extends Fragment {
         btnResetFilter = view.findViewById(R.id.btnResetFilter);
 
         btnFilter.setOnClickListener(v -> showFilterDialog());
+        btnRandomMatch.setOnClickListener(v -> AuthGate.requireLogin(requireContext(), this::triggerRandomMatch));
         btnResetFilter.setOnClickListener(v -> resetFilters());
 
         View bannerGuestMode = view.findViewById(R.id.bannerGuestMode);
@@ -158,6 +161,10 @@ public class DiscoveryFragment extends Fragment {
             if (matchInterest && matchLocation && matchAge) {
                 filteredProfiles.add(profile);
             }
+        }
+
+        if (filters.sortByClosest) {
+            filteredProfiles.sort((a, b) -> Double.compare(a.getDistanceKm(), b.getDistanceKm()));
         }
 
         everythingSeen = unseenCount == 0;
@@ -333,6 +340,7 @@ public class DiscoveryFragment extends Fragment {
 
         currentPhotoIndex = 0;
         tvProfileName.setText(profile.getFormattedNameAge());
+        tvProfileDistance.setText(profile.getFormattedDistance());
         tvProfileMajor.setText("🏢 " + profile.getMajor() + " (" + profile.getSchool() + ")");
 
         updatePhotoDisplay();
@@ -384,5 +392,42 @@ public class DiscoveryFragment extends Fragment {
                 .replace(R.id.fragmentContainer, ProfileDetailFragment.newInstance(profile))
                 .addToBackStack(null)
                 .commit();
+    }
+
+    private void triggerRandomMatch() {
+        Context context = getContext();
+        if (context == null) return;
+
+        android.app.ProgressDialog progressDialog = new android.app.ProgressDialog(context);
+        progressDialog.setMessage("⚡ Đang tìm kiếm bạn đồng hành ngẫu nhiên...");
+        progressDialog.setCancelable(false);
+        progressDialog.show();
+
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            if (!isAdded() || getContext() == null) {
+                progressDialog.dismiss();
+                return;
+            }
+            progressDialog.dismiss();
+
+            List<UserProfile> samples = MockDataProvider.getSampleProfiles();
+            if (samples == null || samples.isEmpty()) return;
+
+            int randomIndex = new java.util.Random().nextInt(samples.size());
+            UserProfile matchedProfile = samples.get(randomIndex);
+
+            LikeManager.likeBack(context, matchedProfile);
+
+            new AlertDialog.Builder(context)
+                    .setTitle("⚡ Ghép đôi ngẫu nhiên thành công!")
+                    .setMessage("Hệ thống đã tìm thấy " + matchedProfile.getName() + " (" + matchedProfile.getSchool() + "). Nhắn tin làm quen ngay nhé!")
+                    .setPositiveButton("Nhắn tin ngay", (dialog, which) -> {
+                        Intent intent = new Intent(getActivity(), ChatActivity.class);
+                        intent.putExtra(ChatActivity.EXTRA_PARTNER_PROFILE, matchedProfile);
+                        startActivity(intent);
+                    })
+                    .setNegativeButton("Tiếp tục khám phá", null)
+                    .show();
+        }, 1500L);
     }
 }

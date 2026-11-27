@@ -252,7 +252,7 @@ public class EditProfileActivity extends AppCompatActivity {
         MockDataProvider.saveMyProfile(this, myProfile);
 
         // Đồng bộ phần chữ của hồ sơ lên Firestore (nếu đã bật); thất bại không ảnh hưởng bản lưu trên máy
-        FirebaseRepository.getInstance().saveProfileOnline(myProfile, new FirebaseRepository.ResultCallback() {
+        FirebaseRepository.getInstance(this).saveProfileOnline(myProfile, new FirebaseRepository.ResultCallback() {
             @Override
             public void onSuccess(String message) {
                 Log.d("EditProfile", message);

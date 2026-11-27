@@ -51,7 +51,7 @@ public class MockDataProvider {
                 R.drawable.bg_gradient
         );
 
-        profiles.add(new UserProfile(
+        UserProfile p1 = new UserProfile(
                 "p1",
                 "Minh Anh",
                 20,
@@ -64,9 +64,11 @@ public class MockDataProvider {
                 R.drawable.bg_gradient,
                 samplePhotos1,
                 true
-        ));
+        );
+        p1.setDistanceKm(0.8);
+        profiles.add(p1);
 
-        profiles.add(new UserProfile(
+        UserProfile p2 = new UserProfile(
                 "p2",
                 "Bảo Ngọc",
                 21,
@@ -79,9 +81,11 @@ public class MockDataProvider {
                 R.drawable.bg_brand_gradient,
                 samplePhotos2,
                 true
-        ));
+        );
+        p2.setDistanceKm(1.5);
+        profiles.add(p2);
 
-        profiles.add(new UserProfile(
+        UserProfile p3 = new UserProfile(
                 "p3",
                 "Khánh Linh",
                 19,
@@ -94,9 +98,11 @@ public class MockDataProvider {
                 R.drawable.bg_gradient,
                 samplePhotos1,
                 true
-        ));
+        );
+        p3.setDistanceKm(2.4);
+        profiles.add(p3);
 
-        profiles.add(new UserProfile(
+        UserProfile p4 = new UserProfile(
                 "p4",
                 "Hoàng Nam",
                 22,
@@ -109,9 +115,11 @@ public class MockDataProvider {
                 R.drawable.bg_brand_gradient,
                 samplePhotos2,
                 false
-        ));
+        );
+        p4.setDistanceKm(0.4);
+        profiles.add(p4);
 
-        profiles.add(new UserProfile(
+        UserProfile p5 = new UserProfile(
                 "p5",
                 "Thanh Thảo",
                 20,
@@ -124,7 +132,9 @@ public class MockDataProvider {
                 R.drawable.bg_gradient,
                 samplePhotos1,
                 true
-        ));
+        );
+        p5.setDistanceKm(3.1);
+        profiles.add(p5);
 
         return profiles;
     }

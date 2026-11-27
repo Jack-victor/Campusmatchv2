@@ -127,7 +127,7 @@ public class RegisterActivity extends AppCompatActivity {
         btnRegisterSubmit.setEnabled(false);
 
         // Chỉ báo thành công và chuyển màn hình khi Firebase tạo tài khoản THÀNH CÔNG
-        FirebaseRepository.getInstance().registerUserOnline(username, password, new FirebaseRepository.ResultCallback() {
+        FirebaseRepository.getInstance(this).registerUserOnline(username, password, new FirebaseRepository.ResultCallback() {
             @Override
             public void onSuccess(String message) {
                 Toast.makeText(RegisterActivity.this, message, Toast.LENGTH_SHORT).show();

@@ -22,9 +22,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Khai báo thêm LoginActivity vào manifest để không bị sập app (Crash) khi chuyển màn hình -->
+        <!-- Khai báo LoginActivity -->
         <activity
             android:name=".LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Khai báo OnboardingActivity -->
+        <activity
+            android:name=".OnboardingActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

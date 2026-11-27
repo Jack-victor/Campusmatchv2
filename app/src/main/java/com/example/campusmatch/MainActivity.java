@@ -26,7 +26,7 @@ public class MainActivity extends AppCompatActivity {
         SessionManager session = new SessionManager(this);
 
         // Nếu có phiên cục bộ nhưng Firebase không còn người dùng thì xóa phiên (trở về chế độ khách)
-        if (session.isLoggedIn() && FirebaseRepository.getInstance().getCurrentUser() == null) {
+        if (session.isLoggedIn() && FirebaseRepository.getInstance(this).getCurrentUser() == null) {
             session.logout();
         }
 

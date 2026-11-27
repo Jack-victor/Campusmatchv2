@@ -19,6 +19,7 @@ public class UserProfile implements Serializable {
     private String customAvatarUri;
     private List<String> customPhotoUriList;
     private boolean isVerified;
+    private double distanceKm = 1.2;
 
     public UserProfile() {
     }
@@ -167,6 +168,18 @@ public class UserProfile implements Serializable {
 
     public void setVerified(boolean verified) {
         isVerified = verified;
+    }
+
+    public double getDistanceKm() {
+        return distanceKm;
+    }
+
+    public void setDistanceKm(double distanceKm) {
+        this.distanceKm = distanceKm;
+    }
+
+    public String getFormattedDistance() {
+        return String.format(java.util.Locale.getDefault(), "📍 Cách bạn %.1f km", distanceKm);
     }
 
     public String getFormattedNameAge() {

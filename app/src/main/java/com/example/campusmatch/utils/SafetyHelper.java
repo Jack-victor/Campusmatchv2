@@ -34,7 +34,7 @@ public final class SafetyHelper {
 
     private static void submit(Context context, UserProfile profile, String reason) {
         final Context appContext = context.getApplicationContext();
-        FirebaseRepository.getInstance().submitReport(profile, reason, new FirebaseRepository.ResultCallback() {
+        FirebaseRepository.getInstance(context).submitReport(profile, reason, new FirebaseRepository.ResultCallback() {
             @Override
             public void onSuccess(String message) {
                 Toast.makeText(appContext, "Đã gửi báo cáo. Cảm ơn bạn đã giúp cộng đồng an toàn hơn!", Toast.LENGTH_LONG).show();

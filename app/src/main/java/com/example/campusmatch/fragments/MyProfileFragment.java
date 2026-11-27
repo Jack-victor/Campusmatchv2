@@ -129,7 +129,7 @@ public class MyProfileFragment extends Fragment {
                     .setTitle("Xác nhận đăng xuất")
                     .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi tài khoản?")
                     .setPositiveButton("Đăng xuất", (dialog, which) -> {
-                        FirebaseRepository.getInstance().signOut();
+                        FirebaseRepository.getInstance(requireContext()).signOut();
                         sessionManager.logout();
                         Toast.makeText(getContext(), "Đã đăng xuất tài khoản", Toast.LENGTH_SHORT).show();
                         // Đăng xuất xong về MainActivity ở chế độ khách

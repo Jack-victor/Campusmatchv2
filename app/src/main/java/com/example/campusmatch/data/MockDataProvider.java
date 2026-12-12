@@ -28,27 +28,33 @@ public class MockDataProvider {
         List<UserProfile> profiles = new ArrayList<>();
 
         List<Integer> samplePhotos1 = Arrays.asList(
-                R.drawable.bg_gradient,
-                R.drawable.bg_brand_gradient,
-                R.drawable.bg_main_header_gradient,
-                R.drawable.bg_gradient,
-                R.drawable.bg_brand_gradient,
-                R.drawable.bg_main_header_gradient,
-                R.drawable.bg_gradient,
-                R.drawable.bg_brand_gradient,
-                R.drawable.bg_main_header_gradient,
-                R.drawable.bg_gradient
+                R.drawable.img_date_1,
+                R.drawable.img_date_2,
+                R.drawable.img_date_3
         );
 
         List<Integer> samplePhotos2 = Arrays.asList(
-                R.drawable.bg_brand_gradient,
-                R.drawable.bg_gradient,
-                R.drawable.bg_main_header_gradient,
-                R.drawable.bg_brand_gradient,
-                R.drawable.bg_gradient,
-                R.drawable.bg_main_header_gradient,
-                R.drawable.bg_brand_gradient,
-                R.drawable.bg_gradient
+                R.drawable.img_date_4,
+                R.drawable.img_date_5,
+                R.drawable.img_date_6
+        );
+
+        List<Integer> samplePhotos3 = Arrays.asList(
+                R.drawable.img_date_7,
+                R.drawable.img_date_8,
+                R.drawable.img_date_9
+        );
+
+        List<Integer> samplePhotos4 = Arrays.asList(
+                R.drawable.img_date_2,
+                R.drawable.img_date_5,
+                R.drawable.img_date_8
+        );
+
+        List<Integer> samplePhotos5 = Arrays.asList(
+                R.drawable.img_date_3,
+                R.drawable.img_date_6,
+                R.drawable.img_date_9
         );
 
         UserProfile p1 = new UserProfile(
@@ -61,7 +67,7 @@ public class MockDataProvider {
                 "Thích những cuộc trò chuyện ý nghĩa, những bữa cà phê ngon và những chuyến đi xa.\nHiện tại đang tập trung học và phát triển bản thân.\nRất vui được làm quen! 😊",
                 Arrays.asList("☕ Cà phê", "🎸 Guitar", "✈️ Du lịch", "📚 Đọc sách"),
                 92,
-                R.drawable.bg_gradient,
+                R.drawable.img_date_1,
                 samplePhotos1,
                 true
         );
@@ -78,7 +84,7 @@ public class MockDataProvider {
                 "Đam mê art, chụp ảnh film và âm nhạc Indie. Thường xuyên thức đêm deadline 🎨.\nCần tìm đồng đội đi cà phê học bài cùng!",
                 Arrays.asList("🎨 Vẽ tranh", "📷 Ảnh Film", "🎧 Indie Music", "🐱 Yêu mèo"),
                 88,
-                R.drawable.bg_brand_gradient,
+                R.drawable.img_date_4,
                 samplePhotos2,
                 true
         );
@@ -95,8 +101,8 @@ public class MockDataProvider {
                 "Yêu thích ngoại ngữ, du lịch trải nghiệm và ẩm thực đường phố.\nRất thích giao lưu học hỏi và tìm bạn học chung IELTS 📖",
                 Arrays.asList("🇬🇧 English", "🍜 Ăn uống", "🎬 Xem phim", "🏸 Cầu lông"),
                 95,
-                R.drawable.bg_gradient,
-                samplePhotos1,
+                R.drawable.img_date_7,
+                samplePhotos3,
                 true
         );
         p3.setDistanceKm(2.4);
@@ -112,8 +118,8 @@ public class MockDataProvider {
                 "Thích lập trình, chơi game Esport và tập Gym 💪.\nTìm người cùng gu âm nhạc hoặc đi cafe cuối tuần!",
                 Arrays.asList("💻 Coding", "🎮 Esport", "🏋️ Gym", "☕ Cà phê"),
                 85,
-                R.drawable.bg_brand_gradient,
-                samplePhotos2,
+                R.drawable.img_date_2,
+                samplePhotos4,
                 false
         );
         p4.setDistanceKm(0.4);
@@ -129,8 +135,8 @@ public class MockDataProvider {
                 "Vui vẻ, hòa đồng, hay cười. Thích nấu ăn, đi phượt và nghe Podcast 🎙️.",
                 Arrays.asList("🍳 Nấu ăn", "🎙️ Podcast", "🏕️ Cắm trại", "🎶 Pop Music"),
                 90,
-                R.drawable.bg_gradient,
-                samplePhotos1,
+                R.drawable.img_date_3,
+                samplePhotos5,
                 true
         );
         p5.setDistanceKm(3.1);
